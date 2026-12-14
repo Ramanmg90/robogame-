@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">RoboGame</string>
+    <string name="title_activity_main">RoboGame</string>
+    <string name="package_name">com.robogame.app</string>
+    <string name="custom_url_scheme">com.robogame.app</string>
+</resources>

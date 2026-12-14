@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>RoboGame</title>
+<meta name="theme-color" content="#173b35">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="RoboGame">
+<meta name="claude:search" content="RoboGame، مجموعه بازی‌های گروهی؛ فعلاً بازی حکم، بازی ورق چهار نفره ایرانی. تو و یارت (ربات) در برابر دو حریف ربات بازی می‌کنید؛ حاکم خال حکم را انتخاب می‌کند و اولین تیمی که هفت دست ببرد برنده است. شبیه بازی‌های ورق روی میز سبز.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="stylesheet" href="fonts/fonts.css">
+<style>
+:root{--felt:#1f4d45;--felt2:#173b35;--card:#f7f1e3;--red:#b3262e;--ink:#1b1b1b;--gold:#e0b24a;--txt:#f3ecd8;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+:root:not([data-theme="light"]){color-scheme:dark}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--felt:#163a34;--felt2:#0f2c28;--card:#efe8d6}}
+:root[data-theme="dark"]{--felt:#163a34;--felt2:#0f2c28;--card:#efe8d6}
+html{scroll-padding-top:env(safe-area-inset-top,0px);height:100%}
+*{box-sizing:border-box}
+body{margin:0;height:100%;background:var(--felt2);color:var(--txt);font-family:'Vazirmatn',Tahoma,sans-serif;display:flex;flex-direction:column;overflow:hidden}
+header{display:flex;justify-content:space-between;align-items:center;padding:10px 14px;gap:8px;background:var(--felt2);font-size:14px}
+header b{font-size:17px;font-weight:900;direction:ltr}
+.pill{background:rgba(255,255,255,.08);padding:4px 10px;border-radius:99px;white-space:nowrap}
+#trump{color:var(--gold);font-weight:700}
+main{flex:1;position:relative;background:radial-gradient(ellipse at center,var(--felt),var(--felt2) 90%);min-height:0}
+:root{--cw:min(52px,calc((100vw - 32px)/7))}
+.badge{position:absolute;text-align:center;font-size:13px;padding:6px 10px;border-radius:12px;background:rgba(0,0,0,.25);transition:box-shadow .2s}
+.badge.on{box-shadow:0 0 0 2px var(--gold)}
+.badge small{display:block;opacity:.7}
+.bt{top:10px;left:50%;transform:translateX(-50%)}.br{right:8px;top:50%;transform:translateY(-50%)}.bl{left:8px;top:50%;transform:translateY(-50%)}
+#zone{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:calc(var(--cw)*3.3);height:calc(var(--cw)*3.5)}
+.slot{position:absolute}
+.s-t{top:0;left:50%;transform:translateX(-50%)}.s-b{bottom:0;left:50%;transform:translateX(-50%)}.s-l{left:0;top:50%;transform:translateY(-50%)}.s-r{right:0;top:50%;transform:translateY(-50%)}
+.c{width:var(--cw);height:calc(var(--cw)*1.4);background:var(--card);color:var(--ink);border-radius:calc(var(--cw)*.12);font-family:Georgia,serif;font-weight:700;font-size:calc(var(--cw)*.36);display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:4px 0;border:0;box-shadow:0 2px 6px rgba(0,0,0,.35);direction:ltr;line-height:1}
+.c.red{color:var(--red)}
+.c i{font-style:normal;font-size:1.5em}
+#hand{display:flex;justify-content:center;direction:ltr;padding:14px 16px 12px;background:var(--felt2);min-height:calc(var(--cw)*1.4 + 40px)}
+#hand .c{margin-inline-start:calc(var(--cw)*-.5);cursor:pointer;transition:transform .15s}
+#hand .c:first-child{margin-inline-start:0}
+#hand .c.ok{transform:translateY(-8px)}
+#hand .c.no{filter:brightness(.55);cursor:not-allowed}
+#hand .c:focus-visible{outline:3px solid var(--gold)}
+#msg{text-align:center;padding:6px;font-size:14px;background:var(--felt2);min-height:30px}
+#ov{position:absolute;inset:0;background:rgba(10,25,22,.82);display:none;flex-direction:column;align-items:center;justify-content:center;gap:16px;text-align:center;padding:20px;z-index:5}
+#ov.show{display:flex}
+#ov h2{margin:0;font-size:22px}
+.row{display:flex;gap:8px;direction:ltr;justify-content:center}
+.row .c{margin:0}
+.btn{font:inherit;font-weight:700;background:var(--gold);color:#2a2008;border:0;border-radius:12px;padding:10px 18px;cursor:pointer}
+.btn:focus-visible{outline:3px solid var(--txt)}
+.suits{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.suits .btn{display:flex;flex-direction:column;align-items:center;font-size:13px}
+.suits .btn span{font-size:26px;line-height:1.1}
+.suits .r{color:var(--red)}
+</style>
+</head>
+<body>
+<header><b>RoboGame</b><span class="pill" id="sc"></span><span class="pill" id="tk"></span><span class="pill">حکم: <span id="trump">—</span></span></header>
+<main>
+  <div class="badge bt" id="b2"></div><div class="badge br" id="b1"></div><div class="badge bl" id="b3"></div>
+  <div id="zone"></div>
+  <div id="ov"></div>
+</main>
+<div id="msg"></div>
+<div id="hand"></div>
+<script>
+const S=['♠','♥','♦','♣'],SN=['پیک','دل','خشت','گشنیز'],R={11:'J',12:'Q',13:'K',14:'A'};
+const rl=v=>R[v]||v,isRed=s=>s==1||s==2,fa=n=>Number(n).toLocaleString('fa-IR'),$=i=>document.getElementById(i);
+const NAMES=['تو','حریف راست','یارت','حریف چپ'],POS=['b','r','t','l'];
+let G={score:[0,0],hakem:Math.random()*4|0};
+const cardHTML=(c,cls='',extra='')=>`<button class="c ${isRed(c.s)?'red':''} ${cls}" ${extra}><span>${rl(c.v)}</span><i>${S[c.s]}</i><span>${rl(c.v)}</span></button>`;
+const sortH=h=>h.sort((a,b)=>a.s-b.s||b.v-a.v);
+function deck(){const d=[];for(let s=0;s<4;s++)for(let v=2;v<=14;v++)d.push({s,v});for(let i=51;i>0;i--){const j=Math.random()*(i+1)|0;[d[i],d[j]]=[d[j],d[i]]}return d}
+const beats=(a,b)=>(a.s==b.s&&a.v>b.v)||(a.s==G.trump&&b.s!=G.trump);
+const legal=(h,L)=>{if(L==null)return h;const f=h.filter(c=>c.s==L);return f.length?f:h};
+const leader=()=>G.trick.reduce((b,t)=>beats(t.c,b.c)?t:b,G.trick[0]);
+function newRound(){
+  const d=deck();G.hands=[0,1,2,3].map(i=>d.slice(i*13,i*13+13));
+  G.trump=null;G.tricks=[0,0];G.trick=[];G.turn=G.hakem;
+  const f5=sortH(G.hands[G.hakem].slice(0,5));
+  G.hands.forEach(sortH);
+  if(G.hakem==0){G.preview=f5;render();
+    $('ov').innerHTML=`<h2>تو حاکمی؛ حکم را انتخاب کن</h2><div class="row">${f5.map(c=>cardHTML(c)).join('')}</div><div class="suits">${S.map((s,i)=>`<button class="btn" onclick="setTrump(${i})"><span class="${isRed(i)?'r':''}">${s}</span>${SN[i]}</button>`).join('')}</div>`;
+    $('ov').classList.add('show');
+  }else{
+    const n=[0,0,0,0];f5.forEach(c=>n[c.s]+=c.v>10?2:1);
+    G.preview=null;setTrump(n.indexOf(Math.max(...n)));
+  }
+}
+function setTrump(s){G.trump=s;$('ov').classList.remove('show');
+  say(G.hakem==0?'':`${NAMES[G.hakem]} حاکم است و ${SN[s]} را حکم کرد`);render();next();}
+function bot(p){
+  const h=G.hands[p],L=G.trick.length?G.trick[0].c.s:null,ok=legal(h,L);
+  const low=a=>[...a].sort((x,y)=>(x.s==G.trump?100:0)+x.v-((y.s==G.trump?100:0)+y.v))[0];
+  if(L==null){const nt=h.filter(c=>c.s!=G.trump).sort((a,b)=>b.v-a.v);return nt.length?nt[0]:[...h].sort((a,b)=>b.v-a.v)[0]}
+  const best=leader();
+  if((best.p+2)%4==p)return low(ok);
+  const w=ok.filter(c=>beats(c,best.c));
+  return w.length?low(w):low(ok);
+}
+function play(p,c){
+  G.hands[p]=G.hands[p].filter(x=>x!==c);G.trick.push({p,c});render();
+  if(G.trick.length==4){G.turn=-1;setTimeout(resolve,1000)}else{G.turn=(p+1)%4;next()}
+}
+function next(){
+  render();
+  if(G.turn==0){say('نوبت توست')}
+  else setTimeout(()=>{if(G.turn>0)play(G.turn,bot(G.turn))},750);
+}
+function resolve(){
+  const w=leader().p;G.tricks[w%2]++;G.trick=[];G.turn=w;say(`${NAMES[w]} دست را برد`);render();
+  if(G.tricks[0]==7||G.tricks[1]==7)return setTimeout(()=>endRound(G.tricks[0]==7?0:1),600);
+  next();
+}
+function endRound(t){
+  const pts=G.tricks[1-t]==0?2:1;G.score[t]+=pts;
+  if(t!=G.hakem%2)G.hakem=(G.hakem+1)%4;
+  const done=G.score[t]>=7;
+  $('ov').innerHTML=`<h2>${t==0?'تیم ما':'تیم حریف'} دست را برد${pts==2?' (کوت!)':''}</h2><div>امتیاز: ما ${fa(G.score[0])} – حریف ${fa(G.score[1])}</div>${done?`<h2>${t==0?'بازی را بردید 🎉':'حریف بازی را برد'}</h2>`:''}<button class="btn" onclick="${done?'G.score=[0,0];':''}$('ov').classList.remove('show');newRound()">${done?'بازی جدید':'دست بعدی'}</button>`;
+  $('ov').classList.add('show');
+}
+function say(t){$('msg').textContent=t}
+function render(){
+  $('sc').textContent=`امتیاز: ما ${fa(G.score[0])} – حریف ${fa(G.score[1])}`;
+  $('tk').textContent=`دست‌ها: ${fa(G.tricks[0])} – ${fa(G.tricks[1])}`;
+  const t=G.trump;$('trump').textContent=t==null?'—':S[t]+' '+SN[t];
+  [1,2,3].forEach(p=>{const e=$('b'+p);e.className='badge b'+POS[p]+(G.turn==p?' on':'');
+    e.innerHTML=`${NAMES[p]}${G.hakem==p?' ★':''}<small>${fa(G.hands[p].length)} کارت</small>`});
+  $('zone').innerHTML=G.trick.map(x=>`<div class="slot s-${POS[x.p]}">${cardHTML(x.c)}</div>`).join('');
+  const mine=G.trump==null&&G.preview?G.preview:G.hands[0];
+  const L=G.trick.length?G.trick[0].c.s:null,ok=G.turn==0?legal(G.hands[0],L):[];
+  $('hand').innerHTML=mine.map((c,i)=>{const o=ok.includes(c);return cardHTML(c,o?'ok':(G.turn==0?'no':''),`data-i="${i}" ${o?'':'aria-disabled="true"'}`)}).join('');
+  [...$('hand').children].forEach((b,i)=>b.onclick=()=>{
+    const c=mine[i];if(G.turn==0&&ok.includes(c))play(0,c)});
+}
+function showHome(){
+  $('ov').innerHTML=`<h2 style="font-size:32px;direction:ltr">🤖 RoboGame</h2><div>بازی‌های ما</div><button class="btn" onclick="G.score=[0,0];$('ov').classList.remove('show');newRound()">حکم (چهار نفره با ربات‌ها)</button><div style="opacity:.7;font-size:13px">بازی‌های بیشتر به‌زودی اضافه می‌شود</div><div style="opacity:.7;font-size:12px;max-width:280px">برای نصب روی گوشی از منوی مرورگر گزینه Add to Home Screen را بزن تا مثل یک اپلیکیشن باز شود.</div>`;
+  $('ov').classList.add('show');
+}
+showHome();
+</script>
+</body>
+</html>
