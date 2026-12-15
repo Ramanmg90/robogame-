@@ -3,140 +3,194 @@
 <head>
 <meta charset="utf-8">
 <title>RoboGame</title>
-<meta name="theme-color" content="#173b35">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="RoboGame">
-<meta name="claude:search" content="RoboGame، مجموعه بازی‌های گروهی؛ فعلاً بازی حکم، بازی ورق چهار نفره ایرانی. تو و یارت (ربات) در برابر دو حریف ربات بازی می‌کنید؛ حاکم خال حکم را انتخاب می‌کند و اولین تیمی که هفت دست ببرد برنده است. شبیه بازی‌های ورق روی میز سبز.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#173b35">
 <link rel="stylesheet" href="fonts/fonts.css">
 <style>
-:root{--felt:#1f4d45;--felt2:#173b35;--card:#f7f1e3;--red:#b3262e;--ink:#1b1b1b;--gold:#e0b24a;--txt:#f3ecd8;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-:root:not([data-theme="light"]){color-scheme:dark}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--felt:#163a34;--felt2:#0f2c28;--card:#efe8d6}}
-:root[data-theme="dark"]{--felt:#163a34;--felt2:#0f2c28;--card:#efe8d6}
-html{scroll-padding-top:env(safe-area-inset-top,0px);height:100%}
+:root{--felt:#1f4d45;--felt2:#173b35;--card:#f7f1e3;--red:#b3262e;--ink:#1b1b1b;--gold:#e0b24a;--txt:#f3ecd8;--cw:min(52px,calc((100vw - 32px)/7));box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:dark}
 *{box-sizing:border-box}
-body{margin:0;height:100%;background:var(--felt2);color:var(--txt);font-family:'Vazirmatn',Tahoma,sans-serif;display:flex;flex-direction:column;overflow:hidden}
-header{display:flex;justify-content:space-between;align-items:center;padding:10px 14px;gap:8px;background:var(--felt2);font-size:14px}
-header b{font-size:17px;font-weight:900;direction:ltr}
-.pill{background:rgba(255,255,255,.08);padding:4px 10px;border-radius:99px;white-space:nowrap}
-#trump{color:var(--gold);font-weight:700}
+html,body{height:100%}
+body{margin:0;background:var(--felt2);color:var(--txt);font-family:'Vazirmatn',Tahoma,sans-serif;display:flex;flex-direction:column;overflow:hidden}
+.screen{display:none;flex:1;min-height:0;flex-direction:column}.screen.on{display:flex}
+.scroll{overflow:auto}
+button{font-family:inherit}
+.btn{font:inherit;font-weight:700;background:var(--gold);color:#2a2008;border:0;border-radius:12px;padding:10px 18px;cursor:pointer}
+.btn:focus-visible,.lnk:focus-visible{outline:3px solid var(--txt)}
+.big{padding:14px;font-size:17px}
+.alt{background:transparent;color:var(--txt);border:1px solid var(--gold)}
+.lnk{background:none;border:0;color:var(--gold);font:inherit;cursor:pointer;padding:6px}
+input{font:inherit;background:rgba(255,255,255,.08);color:var(--txt);border:1px solid rgba(255,255,255,.18);border-radius:12px;padding:12px;text-align:center;width:100%}
+input:focus-visible{outline:2px solid var(--gold)}
+.hero,.pad{margin:auto;width:min(420px,100%);padding:26px 20px;display:flex;flex-direction:column;gap:14px;text-align:center}
+.hero{background:radial-gradient(ellipse at top,var(--felt),transparent 70%)}
+.fan{height:calc(var(--cw)*1.9);position:relative;direction:ltr}
+.fan .c{position:absolute;left:50%;top:10px;margin-left:calc(var(--cw)*-.5);transform-origin:50% 130%}
+.fan .c:nth-child(1){transform:rotate(-26deg)}.fan .c:nth-child(2){transform:rotate(-9deg)}.fan .c:nth-child(3){transform:rotate(9deg)}.fan .c:nth-child(4){transform:rotate(26deg)}
+.logo{font-size:36px;font-weight:900;direction:ltr;color:var(--gold);line-height:1}
+h1{margin:0;font-size:21px}
+p{margin:0;opacity:.8;line-height:1.8;font-size:14px}
+.joinrow{display:flex;gap:8px}.joinrow input{letter-spacing:6px;direction:ltr}
+.feat{display:flex;gap:6px;justify-content:center;flex-wrap:wrap}
+.pill{background:rgba(255,255,255,.08);padding:4px 10px;border-radius:99px;white-space:nowrap;font-size:12px}
+.code{font-size:46px;font-weight:900;letter-spacing:4px;color:var(--gold);direction:ltr}
+.seat{display:flex;align-items:center;gap:10px;background:rgba(255,255,255,.07);border-radius:12px;padding:10px 12px;text-align:start;margin-bottom:8px}
+.seat span{flex:1}.seat small{opacity:.7}
+.seat.empty{opacity:.55;border:1px dashed rgba(255,255,255,.3);background:none}
+.seat.me{box-shadow:0 0 0 2px var(--gold)}
+.seat b{background:var(--gold);color:#2a2008;border-radius:50%;width:26px;height:26px;display:grid;place-items:center}
+.note{font-size:12px}
+#toast{position:fixed;bottom:calc(20px + env(safe-area-inset-bottom,0px));left:50%;transform:translateX(-50%);background:rgba(0,0,0,.8);color:#fff;padding:10px 16px;border-radius:99px;font-size:14px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:9;max-width:90vw;text-align:center}
+#toast.on{opacity:1}
+header{display:flex;justify-content:space-between;align-items:center;padding:8px 12px;gap:6px;background:var(--felt2);flex-wrap:wrap}
+header b{font-size:16px;font-weight:900;direction:ltr}
+.x{background:none;border:0;color:var(--txt);font-size:18px;cursor:pointer}
 main{flex:1;position:relative;background:radial-gradient(ellipse at center,var(--felt),var(--felt2) 90%);min-height:0}
-:root{--cw:min(52px,calc((100vw - 32px)/7))}
-.badge{position:absolute;text-align:center;font-size:13px;padding:6px 10px;border-radius:12px;background:rgba(0,0,0,.25);transition:box-shadow .2s}
-.badge.on{box-shadow:0 0 0 2px var(--gold)}
-.badge small{display:block;opacity:.7}
+.badge{position:absolute;text-align:center;font-size:13px;padding:6px 10px;border-radius:12px;background:rgba(0,0,0,.25);transition:box-shadow .2s;max-width:42vw}
+.badge.on{box-shadow:0 0 0 2px var(--gold)}.badge small{display:block;opacity:.7}
 .bt{top:10px;left:50%;transform:translateX(-50%)}.br{right:8px;top:50%;transform:translateY(-50%)}.bl{left:8px;top:50%;transform:translateY(-50%)}
 #zone{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:calc(var(--cw)*3.3);height:calc(var(--cw)*3.5)}
 .slot{position:absolute}
 .s-t{top:0;left:50%;transform:translateX(-50%)}.s-b{bottom:0;left:50%;transform:translateX(-50%)}.s-l{left:0;top:50%;transform:translateY(-50%)}.s-r{right:0;top:50%;transform:translateY(-50%)}
 .c{width:var(--cw);height:calc(var(--cw)*1.4);background:var(--card);color:var(--ink);border-radius:calc(var(--cw)*.12);font-family:Georgia,serif;font-weight:700;font-size:calc(var(--cw)*.36);display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:4px 0;border:0;box-shadow:0 2px 6px rgba(0,0,0,.35);direction:ltr;line-height:1}
-.c.red{color:var(--red)}
-.c i{font-style:normal;font-size:1.5em}
+.c.red{color:var(--red)}.c i{font-style:normal;font-size:1.5em}
 #hand{display:flex;justify-content:center;direction:ltr;padding:14px 16px 12px;background:var(--felt2);min-height:calc(var(--cw)*1.4 + 40px)}
 #hand .c{margin-inline-start:calc(var(--cw)*-.5);cursor:pointer;transition:transform .15s}
 #hand .c:first-child{margin-inline-start:0}
-#hand .c.ok{transform:translateY(-8px)}
-#hand .c.no{filter:brightness(.55);cursor:not-allowed}
+#hand .c.ok{transform:translateY(-8px)}#hand .c.no{filter:brightness(.55);cursor:not-allowed}
 #hand .c:focus-visible{outline:3px solid var(--gold)}
 #msg{text-align:center;padding:6px;font-size:14px;background:var(--felt2);min-height:30px}
-#ov{position:absolute;inset:0;background:rgba(10,25,22,.82);display:none;flex-direction:column;align-items:center;justify-content:center;gap:16px;text-align:center;padding:20px;z-index:5}
-#ov.show{display:flex}
-#ov h2{margin:0;font-size:22px}
-.row{display:flex;gap:8px;direction:ltr;justify-content:center}
-.row .c{margin:0}
-.btn{font:inherit;font-weight:700;background:var(--gold);color:#2a2008;border:0;border-radius:12px;padding:10px 18px;cursor:pointer}
-.btn:focus-visible{outline:3px solid var(--txt)}
+#ov{position:absolute;inset:0;background:rgba(10,25,22,.85);display:none;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;padding:20px;z-index:5}
+#ov.show{display:flex}#ov h2{margin:0;font-size:21px}
+.row{display:flex;gap:8px;direction:ltr;justify-content:center}.row .c{margin:0}
 .suits{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
 .suits .btn{display:flex;flex-direction:column;align-items:center;font-size:13px}
-.suits .btn span{font-size:26px;line-height:1.1}
-.suits .r{color:var(--red)}
+.suits .btn span{font-size:26px;line-height:1.1}.suits .r{color:var(--red)}
 </style>
 </head>
 <body>
-<header><b>RoboGame</b><span class="pill" id="sc"></span><span class="pill" id="tk"></span><span class="pill">حکم: <span id="trump">—</span></span></header>
-<main>
-  <div class="badge bt" id="b2"></div><div class="badge br" id="b1"></div><div class="badge bl" id="b3"></div>
-  <div id="zone"></div>
-  <div id="ov"></div>
-</main>
-<div id="msg"></div>
-<div id="hand"></div>
+
+<section id="land" class="screen scroll on">
+  <div class="hero">
+    <div class="fan" id="fan" aria-hidden="true"></div>
+    <div class="logo">♠ RoboGame</div>
+    <h1>حکم آنلاین با دوستانت</h1>
+    <p>اتاق بساز، کد ۵ رقمی را برای دوستانت بفرست و چهار نفره بازی کنید. هر جای خالی را ربات پر می‌کند.</p>
+    <input id="nm" maxlength="14" placeholder="اسمت" autocomplete="off">
+    <button class="btn big" onclick="create()">ساخت اتاق</button>
+    <div class="joinrow"><input id="jc" inputmode="numeric" maxlength="5" placeholder="کد ۵ رقمی"><button class="btn alt" onclick="join()">ورود</button></div>
+    <button class="lnk" onclick="quick()">بازی سریع با ربات‌ها</button>
+    <div class="feat"><span class="pill">۴ نفره</span><span class="pill">کد اتاق ۵ رقمی</span><span class="pill">ربات جایگزین</span></div>
+    <button class="lnk" onclick="$('srvp').hidden=!$('srvp').hidden">⚙️ آدرس سرور</button>
+    <div id="srvp" hidden><input id="srv" dir="ltr" placeholder="https://robogame.onrender.com"><button class="btn alt" style="margin-top:8px" onclick="saveSrv()">ذخیره</button></div>
+  </div>
+</section>
+
+<section id="lobby" class="screen scroll">
+  <div class="pad">
+    <small>کد اتاق</small>
+    <div class="code" id="code"></div>
+    <button class="btn alt" onclick="share()">کپی و اشتراک کد</button>
+    <div id="seats"></div>
+    <p class="note">هم‌تیمی‌ها روبه‌روی هم می‌نشینند: ۱ و ۳ در برابر ۲ و ۴. صندلی خالی با ربات پر می‌شود.</p>
+    <button id="startb" class="btn big" onclick="send({t:'start'})">شروع بازی</button>
+    <p id="wait">منتظر شروع بازی توسط میزبان…</p>
+    <button class="lnk" onclick="leave()">خروج از اتاق</button>
+  </div>
+</section>
+
+<section id="game" class="screen">
+  <header><b>RoboGame</b><span class="pill" id="sc"></span><span class="pill" id="tk"></span><span class="pill" id="trump"></span><button class="x" onclick="leave()" aria-label="خروج">✕</button></header>
+  <main>
+    <div class="badge bt" id="b2"></div><div class="badge br" id="b1"></div><div class="badge bl" id="b3"></div>
+    <div id="zone"></div>
+    <div id="ov"></div>
+  </main>
+  <div id="msg"></div>
+  <div id="hand"></div>
+</section>
+<div id="toast" role="status"></div>
+
+<script src="config.js"></script>
 <script>
-const S=['♠','♥','♦','♣'],SN=['پیک','دل','خشت','گشنیز'],R={11:'J',12:'Q',13:'K',14:'A'};
-const rl=v=>R[v]||v,isRed=s=>s==1||s==2,fa=n=>Number(n).toLocaleString('fa-IR'),$=i=>document.getElementById(i);
-const NAMES=['تو','حریف راست','یارت','حریف چپ'],POS=['b','r','t','l'];
-let G={score:[0,0],hakem:Math.random()*4|0};
-const cardHTML=(c,cls='',extra='')=>`<button class="c ${isRed(c.s)?'red':''} ${cls}" ${extra}><span>${rl(c.v)}</span><i>${S[c.s]}</i><span>${rl(c.v)}</span></button>`;
-const sortH=h=>h.sort((a,b)=>a.s-b.s||b.v-a.v);
-function deck(){const d=[];for(let s=0;s<4;s++)for(let v=2;v<=14;v++)d.push({s,v});for(let i=51;i>0;i--){const j=Math.random()*(i+1)|0;[d[i],d[j]]=[d[j],d[i]]}return d}
-const beats=(a,b)=>(a.s==b.s&&a.v>b.v)||(a.s==G.trump&&b.s!=G.trump);
-const legal=(h,L)=>{if(L==null)return h;const f=h.filter(c=>c.s==L);return f.length?f:h};
-const leader=()=>G.trick.reduce((b,t)=>beats(t.c,b.c)?t:b,G.trick[0]);
-function newRound(){
-  const d=deck();G.hands=[0,1,2,3].map(i=>d.slice(i*13,i*13+13));
-  G.trump=null;G.tricks=[0,0];G.trick=[];G.turn=G.hakem;
-  const f5=sortH(G.hands[G.hakem].slice(0,5));
-  G.hands.forEach(sortH);
-  if(G.hakem==0){G.preview=f5;render();
-    $('ov').innerHTML=`<h2>تو حاکمی؛ حکم را انتخاب کن</h2><div class="row">${f5.map(c=>cardHTML(c)).join('')}</div><div class="suits">${S.map((s,i)=>`<button class="btn" onclick="setTrump(${i})"><span class="${isRed(i)?'r':''}">${s}</span>${SN[i]}</button>`).join('')}</div>`;
-    $('ov').classList.add('show');
-  }else{
-    const n=[0,0,0,0];f5.forEach(c=>n[c.s]+=c.v>10?2:1);
-    G.preview=null;setTrump(n.indexOf(Math.max(...n)));
-  }
+const S=['♠','♥','♦','♣'],SN=['پیک','دل','خشت','گشنیز'],RK={11:'J',12:'Q',13:'K',14:'A'},POS=['b','r','t','l'];
+const $=i=>document.getElementById(i),rl=v=>RK[v]||v,red=s=>s==1||s==2,fa=n=>Number(n).toLocaleString('fa-IR');
+const ls={g:k=>{try{return localStorage.getItem('rg_'+k)}catch(e){return null}},s:(k,v)=>{try{localStorage.setItem('rg_'+k,v)}catch(e){}}};
+const ss={g:k=>{try{return sessionStorage.getItem('rg_'+k)}catch(e){return null}},s:(k,v)=>{try{sessionStorage.setItem('rg_'+k,v)}catch(e){}}};
+let cid=ss.g('id');if(!cid){cid=Math.random().toString(36).slice(2)+Date.now().toString(36);ss.s('id',cid)}
+let ws,st=null,quickGo=false,tt;
+const card=(c,cls='',x='')=>`<button class="c ${red(c.s)?'red':''} ${cls}" ${x}><span>${rl(c.v)}</span><i>${S[c.s]}</i><span>${rl(c.v)}</span></button>`;
+const show=id=>['land','lobby','game'].forEach(s=>$(s).classList.toggle('on',s==id));
+function toast(t){const e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>e.classList.remove('on'),3500)}
+const myName=()=>{const n=$('nm').value.trim().slice(0,14)||'بازیکن';ls.s('name',n);return n};
+function saveSrv(){ls.s('srv',$('srv').value.trim());toast('ذخیره شد')}
+function url(){
+  const c=ls.g('srv')||window.ROBOGAME_SERVER||'';if(c)return c.replace(/^http/,'ws');
+  if(/^https?:$/.test(location.protocol)&&(location.hostname!='localhost'||location.port))return(location.protocol=='https:'?'wss://':'ws://')+location.host;
+  return'';
 }
-function setTrump(s){G.trump=s;$('ov').classList.remove('show');
-  say(G.hakem==0?'':`${NAMES[G.hakem]} حاکم است و ${SN[s]} را حکم کرد`);render();next();}
-function bot(p){
-  const h=G.hands[p],L=G.trick.length?G.trick[0].c.s:null,ok=legal(h,L);
-  const low=a=>[...a].sort((x,y)=>(x.s==G.trump?100:0)+x.v-((y.s==G.trump?100:0)+y.v))[0];
-  if(L==null){const nt=h.filter(c=>c.s!=G.trump).sort((a,b)=>b.v-a.v);return nt.length?nt[0]:[...h].sort((a,b)=>b.v-a.v)[0]}
-  const best=leader();
-  if((best.p+2)%4==p)return low(ok);
-  const w=ok.filter(c=>beats(c,best.c));
-  return w.length?low(w):low(ok);
+function connect(then){
+  const u=url();
+  if(!u){toast('اول آدرس سرور را در ⚙️ پایین صفحه وارد کن');$('srvp').hidden=false;return}
+  if(ws&&ws.readyState==1)return then();
+  toast('در حال اتصال به سرور…');
+  const w=ws=new WebSocket(u);
+  w.onopen=then;
+  w.onmessage=e=>onMsg(JSON.parse(e.data));
+  w.onerror=()=>toast('اتصال برقرار نشد. اگر سرور رایگان بود ۳۰ ثانیه بعد دوباره امتحان کن');
+  w.onclose=()=>{if(w!==ws||!st)return;toast('اتصال قطع شد، دوباره وصل می‌شوم…');setTimeout(()=>connect(()=>send({t:'join',code:st.code,id:cid,name:myName()})),2000)};
 }
-function play(p,c){
-  G.hands[p]=G.hands[p].filter(x=>x!==c);G.trick.push({p,c});render();
-  if(G.trick.length==4){G.turn=-1;setTimeout(resolve,1000)}else{G.turn=(p+1)%4;next()}
+const send=o=>ws&&ws.readyState==1&&ws.send(JSON.stringify(o));
+const create=()=>connect(()=>send({t:'create',id:cid,name:myName()}));
+const quick=()=>{quickGo=true;create()};
+function join(){const c=$('jc').value.trim();if(!/^\d{5}$/.test(c))return toast('کد باید ۵ رقم باشد');connect(()=>send({t:'join',code:c,id:cid,name:myName()}))}
+function leave(){st=null;send({t:'leave'});if(ws)ws.close();ws=null;show('land')}
+async function share(){
+  const t='کد اتاق RoboGame: '+st.code;
+  try{if(navigator.share)await navigator.share({text:t});else{await navigator.clipboard.writeText(t);toast('کد کپی شد')}}catch(e){toast(t)}
 }
-function next(){
+function onMsg(m){
+  if(m.t=='err'){quickGo=false;return toast(m.m)}
+  st=m;
+  if(quickGo&&!m.started){quickGo=false;send({t:'start'})}
   render();
-  if(G.turn==0){say('نوبت توست')}
-  else setTimeout(()=>{if(G.turn>0)play(G.turn,bot(G.turn))},750);
 }
-function resolve(){
-  const w=leader().p;G.tricks[w%2]++;G.trick=[];G.turn=w;say(`${NAMES[w]} دست را برد`);render();
-  if(G.tricks[0]==7||G.tricks[1]==7)return setTimeout(()=>endRound(G.tricks[0]==7?0:1),600);
-  next();
-}
-function endRound(t){
-  const pts=G.tricks[1-t]==0?2:1;G.score[t]+=pts;
-  if(t!=G.hakem%2)G.hakem=(G.hakem+1)%4;
-  const done=G.score[t]>=7;
-  $('ov').innerHTML=`<h2>${t==0?'تیم ما':'تیم حریف'} دست را برد${pts==2?' (کوت!)':''}</h2><div>امتیاز: ما ${fa(G.score[0])} – حریف ${fa(G.score[1])}</div>${done?`<h2>${t==0?'بازی را بردید 🎉':'حریف بازی را برد'}</h2>`:''}<button class="btn" onclick="${done?'G.score=[0,0];':''}$('ov').classList.remove('show');newRound()">${done?'بازی جدید':'دست بعدی'}</button>`;
-  $('ov').classList.add('show');
-}
-function say(t){$('msg').textContent=t}
 function render(){
-  $('sc').textContent=`امتیاز: ما ${fa(G.score[0])} – حریف ${fa(G.score[1])}`;
-  $('tk').textContent=`دست‌ها: ${fa(G.tricks[0])} – ${fa(G.tricks[1])}`;
-  const t=G.trump;$('trump').textContent=t==null?'—':S[t]+' '+SN[t];
-  [1,2,3].forEach(p=>{const e=$('b'+p);e.className='badge b'+POS[p]+(G.turn==p?' on':'');
-    e.innerHTML=`${NAMES[p]}${G.hakem==p?' ★':''}<small>${fa(G.hands[p].length)} کارت</small>`});
-  $('zone').innerHTML=G.trick.map(x=>`<div class="slot s-${POS[x.p]}">${cardHTML(x.c)}</div>`).join('');
-  const mine=G.trump==null&&G.preview?G.preview:G.hands[0];
-  const L=G.trick.length?G.trick[0].c.s:null,ok=G.turn==0?legal(G.hands[0],L):[];
-  $('hand').innerHTML=mine.map((c,i)=>{const o=ok.includes(c);return cardHTML(c,o?'ok':(G.turn==0?'no':''),`data-i="${i}" ${o?'':'aria-disabled="true"'}`)}).join('');
-  [...$('hand').children].forEach((b,i)=>b.onclick=()=>{
-    const c=mine[i];if(G.turn==0&&ok.includes(c))play(0,c)});
+  if(!st.started){show('lobby');lobby()}else{show('game');table()}
 }
-function showHome(){
-  $('ov').innerHTML=`<h2 style="font-size:32px;direction:ltr">🤖 RoboGame</h2><div>بازی‌های ما</div><button class="btn" onclick="G.score=[0,0];$('ov').classList.remove('show');newRound()">حکم (چهار نفره با ربات‌ها)</button><div style="opacity:.7;font-size:13px">بازی‌های بیشتر به‌زودی اضافه می‌شود</div><div style="opacity:.7;font-size:12px;max-width:280px">برای نصب روی گوشی از منوی مرورگر گزینه Add to Home Screen را بزن تا مثل یک اپلیکیشن باز شود.</div>`;
-  $('ov').classList.add('show');
+function lobby(){
+  $('code').textContent=st.code;
+  $('seats').innerHTML=st.seats.map((s,i)=>`<div class="seat ${s?'':'empty'} ${i==st.me?'me':''}"><b>${fa(i+1)}</b><span>${s&&s.name?s.name:'منتظر بازیکن…'}${i==st.host?' 👑':''}${i==st.me?' (تو)':''}${s&&s.bot?' (قطع شده)':''}</span><small>تیم ${fa(i%2+1)}</small></div>`).join('');
+  const h=st.me==st.host;$('startb').hidden=!h;$('wait').hidden=h;
 }
-showHome();
+function table(){
+  const me=st.me,t=me%2,rel=p=>(p-me+4)%4;
+  $('sc').textContent=`امتیاز ${fa(st.score[t])}–${fa(st.score[1-t])}`;
+  $('tk').textContent=`دست ${fa(st.tricks[t])}–${fa(st.tricks[1-t])}`;
+  $('trump').textContent='حکم '+(st.trump==null?'—':S[st.trump]);
+  [1,2,3].forEach(r=>{
+    const p=(me+r)%4,s=st.seats[p],e=$('b'+r);
+    e.className='badge b'+POS[r]+(st.turn==p?' on':'');
+    e.innerHTML=`${s.name}${s.bot?' 🤖':''}${st.hakem==p?' ★':''}<small>${fa(s.n)} کارت${p%2==t?' · یار':''}</small>`;
+  });
+  $('zone').innerHTML=st.trick.map(x=>`<div class="slot s-${POS[rel(x.p)]}">${card(x.c)}</div>`).join('');
+  $('hand').innerHTML=st.hand.map((c,i)=>card(c,st.legal[i]?'ok':(st.turn==me?'no':''))).join('');
+  [...$('hand').children].forEach((b,i)=>b.onclick=()=>{if(st.legal[i])send({t:'play',s:st.hand[i].s,v:st.hand[i].v})});
+  $('msg').textContent=st.phase=='play'&&st.turn==me?'نوبت توست':st.msg;
+  overlay();
+}
+function overlay(){
+  const t=st.me%2;let h='';
+  if(st.phase=='choose'&&st.hakem==st.me){
+    h=`<h2>تو حاکمی؛ حکم را انتخاب کن</h2><div class="row">${st.hand.map(c=>card(c)).join('')}</div><div class="suits">${S.map((s,i)=>`<button class="btn" onclick="send({t:'trump',s:${i}})"><span class="${red(i)?'r':''}">${s}</span>${SN[i]}</button>`).join('')}</div>`;
+  }else if(st.phase=='roundEnd'||st.phase=='over'){
+    const w=st.last.team==t,over=st.phase=='over';
+    h=`<h2>${w?'تیم شما':'حریف'} دست را برد${st.last.pts==2?' (کوت!)':''}</h2><div>امتیاز: ما ${fa(st.score[t])} – حریف ${fa(st.score[1-t])}</div>`;
+    h+=over?`<h2>${w?'بازی را بردید 🎉':'حریف بازی را برد'}</h2>`+(st.me==st.host?`<button class="btn" onclick="send({t:'again'})">بازی جدید</button>`:'<div>منتظر میزبان برای بازی جدید…</div>')+`<button class="btn alt" onclick="leave()">خروج</button>`:'<div>دست بعدی چند ثانیه دیگر شروع می‌شود…</div>';
+  }
+  $('ov').innerHTML=h;$('ov').classList.toggle('show',!!h);
+}
+$('fan').innerHTML=[{s:0,v:14},{s:1,v:13},{s:2,v:12},{s:3,v:11}].map(c=>card(c)).join('');
+$('nm').value=ls.g('name')||'';$('srv').value=ls.g('srv')||'';
 </script>
 </body>
 </html>

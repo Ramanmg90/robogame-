@@ -1,45 +1,46 @@
 # RoboGame 🤖♠️
 
-بازی حکم چهار نفره (تو و یارت در برابر دو حریف ربات) به صورت اپلیکیشن اندروید.
-کد بازی داخل `www/index.html` است و با Capacitor داخل یک اپ اندروید گذاشته شده.
-فونت فارسی (Vazirmatn) داخل برنامه است و بدون اینترنت هم کار می‌کند.
+حکم آنلاین چهار نفره. هر کس می‌تواند اتاق بسازد (کد ۵ رقمی) یا با کد وارد اتاق شود.
+اگر کمتر از ۴ نفر باشید، میزبان بازی را شروع می‌کند و صندلی‌های خالی را ربات پر می‌کند.
+اگر وسط بازی کسی قطع شود، ربات جایش را می‌گیرد و با برگشتن دوباره صندلی‌اش را پس می‌گیرد.
 
-## ساخت APK با GitHub Actions (بدون نصب Android Studio)
+## ساختار
+- `www/` : خود بازی (صفحه‌ی اصلی، لابی، میز بازی). همین پوشه داخل اپ اندروید می‌رود.
+- `server/server.js` : سرور اتاق‌ها و قوانین بازی و ربات‌ها (Node.js + WebSocket).
+- `android/` : پروژه‌ی اندروید (Capacitor). APK با GitHub Actions ساخته می‌شود.
 
-1. یک ریپوی جدید در گیت‌هاب بساز (مثلاً `robogame`).
-2. محتویات این پوشه را داخلش push کن:
-   ```
-   git init
-   git add .
-   git commit -m "RoboGame"
-   git branch -M main
-   git remote add origin https://github.com/<USERNAME>/robogame.git
-   git push -u origin main
-   ```
-3. به تب **Actions** ریپو برو. ورک‌فلو **Build Android APK** خودکار اجرا می‌شود (حدود ۴ تا ۷ دقیقه).
-4. بعد از تمام شدن، روی اجرا کلیک کن و از بخش **Artifacts** فایل `RoboGame-apk` را دانلود کن. داخل زیپ فایل `RoboGame.apk` است.
-5. APK را به گوشی بفرست و نصب کن (نصب از منبع ناشناس را مجاز کن). همین فایل را به دوستانت هم بده.
+## مرحله ۱: سرور (روی هاست cPanel یا Render)
+اپ برای بازی آنلاین به یک سرور Node.js نیاز دارد.
 
-### انتشار نسخه با لینک دانلود ثابت
-برای اینکه APK در بخش Releases ریپو بیاید یک تگ بزن:
+### cPanel (روش فعلی)
+1. یک ساب‌دامین بساز (مثلاً `game.example.com`) و برایش SSL (AutoSSL) فعال کن.
+2. محتویات پروژه (فقط `server/`، `www/` و `package.json` لازم است) را در یک پوشه‌ی هاست مثل `robogame` آپلود کن.
+3. در **Setup Node.js App**: Node 18 یا 20، Production، Application root برابر `robogame`، Application URL همان ساب‌دامین، Application startup file برابر `server/server.js`. بعد **Run NPM Install** و **Restart**.
+4. آدرس `https://<ساب‌دامین>/health` باید JSON برگرداند. اگر کدهای اتاق‌ها و `pid` ثابت بود، سرور سالم است.
+5. بعد از هر آپدیت فایل‌های سرور، Restart بزن و یک بار `/health` را باز کن تا اعمال شود.
+
+### Render (جایگزین)
+در render.com گزینه‌ی New > Blueprint را بزن؛ فایل `render.yaml` تنظیمات را می‌گذارد.
+
+آدرس سرور فعلی در `www/config.js` نوشته شده. اگر سرور را جای دیگری بردی، همان‌جا عوضش کن.
+
+## مرحله ۲: آدرس سرور در اپ
+آدرس از `www/config.js` خوانده می‌شود. بدون ساخت دوباره‌ی APK هم می‌توانی در اپ از ⚙️ پایین صفحه‌ی اصلی آدرس دیگری بدهی.
+
+## مرحله ۳: APK
+با هر push، ورک‌فلو **Build Android APK** در تب Actions اجرا می‌شود. خروجی در Artifacts با نام `RoboGame-apk` است (زیپ؛ اول extract کن).
+برای لینک ثابت در Releases:
 ```
 git tag v1.0.0
 git push origin v1.0.0
 ```
 
-## ساخت روی کامپیوتر خودت
-نیاز به Node 18+ و Android Studio (JDK 17):
+## اجرا روی کامپیوتر خودت
 ```
 npm install
-npx cap sync android
-npx cap open android
+npm start        # سرور و بازی روی http://localhost:3000
 ```
-بعد در Android Studio از Build > Build APK(s).
-
-## تغییر بازی
-فایل `www/index.html` را ویرایش کن و push کن؛ اکشن خودش APK جدید می‌سازد.
 
 ## نکته‌ها
-- APK خروجی از نوع debug است. برای گذاشتن در Google Play باید نسخه‌ی release امضاشده ساخته شود.
-- بازی فعلاً با ربات‌ها و روی یک گوشی است. بازی آنلاین بین دوستان به سرور نیاز دارد و هنوز اضافه نشده.
-- نام پکیج: `com.robogame.app` (در `capacitor.config.json`).
+- APK از نوع debug است؛ برای Google Play باید امضا شود.
+- قوانین بازی روی سرور اجرا می‌شود و کلاینت فقط نمایش می‌دهد.
