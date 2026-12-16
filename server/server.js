@@ -66,7 +66,7 @@ function view(r, i) {
   const ok = g.phase === 'play' && g.turn === i ? legal(g.hands[i], g.trick.length ? g.trick[0].c.s : null) : [];
   return {
     ...base, phase: g.phase, hakem: g.hakem, trump: g.trump, turn: g.turn, tricks: g.tricks,
-    score: g.score, trick: g.trick, hand, legal: hand.map(c => ok.includes(c)), msg: g.msg, last: g.last
+    score: g.score, trick: g.trick, win: g.win == null ? null : g.win, hand, legal: hand.map(c => ok.includes(c)), msg: g.msg, last: g.last
   };
 }
 function broadcast(r) {
@@ -108,12 +108,12 @@ function play(r, p, c) {
   if (!legal(g.hands[p], g.trick.length ? g.trick[0].c.s : null).includes(c)) return;
   g.hands[p] = g.hands[p].filter(x => x !== c);
   g.trick.push({ p, c });
-  if (g.trick.length === 4) { g.turn = -1; broadcast(r); setTimeout(() => resolve(r), D(1100)); }
+  if (g.trick.length === 4) { g.turn = -1; g.win = leader(g).p; broadcast(r); setTimeout(() => resolve(r), D(2000)); }
   else { g.turn = (p + 1) % 4; broadcast(r); step(r); }
 }
 function resolve(r) {
   const g = r.g, w = leader(g).p;
-  g.tricks[w % 2]++; g.trick = []; g.turn = w;
+  g.tricks[w % 2]++; g.trick = []; g.turn = w; g.win = null;
   g.msg = `${nm(r, w)} دست را برد`;
   if (g.tricks[0] === 7 || g.tricks[1] === 7) return endRound(r, g.tricks[0] === 7 ? 0 : 1);
   broadcast(r); step(r);
