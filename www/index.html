@@ -4,109 +4,175 @@
 <meta charset="utf-8">
 <title>RoboGame</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#173b35">
+<meta name="theme-color" content="#081a16">
 <link rel="stylesheet" href="fonts/fonts.css">
 <style>
-:root{--felt:#1f4d45;--felt2:#173b35;--card:#f7f1e3;--red:#b3262e;--ink:#1b1b1b;--gold:#e0b24a;--txt:#f3ecd8;--cw:min(52px,calc((100vw - 32px)/7));box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:dark}
-*{box-sizing:border-box}
+:root{--bg:#081a16;--f1:#23705b;--f2:#0d362d;--ivory:#f6efdd;--brass:#d9b25b;--brass2:#f3dc9c;--us:#4fd1b0;--them:#f0875a;--ink:#17171a;--red:#c0283a;--line:rgba(246,239,221,.14);--glass:rgba(255,255,255,.06);--cw:min(56px,calc((100vw - 28px)/6.9));box-sizing:border-box;color-scheme:dark;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{height:100%}
-body{margin:0;background:var(--felt2);color:var(--txt);font-family:'Vazirmatn',Tahoma,sans-serif;display:flex;flex-direction:column;overflow:hidden}
-.screen{display:none;flex:1;min-height:0;flex-direction:column}.screen.on{display:flex}
+body{margin:0;background:radial-gradient(120% 70% at 50% 0%,#14463d 0%,var(--bg) 62%);color:var(--ivory);font-family:'Vazirmatn',Tahoma,sans-serif;display:flex;flex-direction:column;overflow:hidden}
+button,input{font-family:inherit}
+.screen{display:none;flex:1;min-height:0;flex-direction:column}.screen.on{display:flex;animation:fade .35s}
 .scroll{overflow:auto}
-button{font-family:inherit}
-.btn{font:inherit;font-weight:700;background:var(--gold);color:#2a2008;border:0;border-radius:12px;padding:10px 18px;cursor:pointer}
-.btn:focus-visible,.lnk:focus-visible{outline:3px solid var(--txt)}
-.big{padding:14px;font-size:17px}
-.alt{background:transparent;color:var(--txt);border:1px solid var(--gold)}
-.lnk{background:none;border:0;color:var(--gold);font:inherit;cursor:pointer;padding:6px}
-input{font:inherit;background:rgba(255,255,255,.08);color:var(--txt);border:1px solid rgba(255,255,255,.18);border-radius:12px;padding:12px;text-align:center;width:100%}
-input:focus-visible{outline:2px solid var(--gold)}
-.hero,.pad{margin:auto;width:min(420px,100%);padding:26px 20px;display:flex;flex-direction:column;gap:14px;text-align:center}
-.hero{background:radial-gradient(ellipse at top,var(--felt),transparent 70%)}
-.fan{height:calc(var(--cw)*1.9);position:relative;direction:ltr}
-.fan .c{position:absolute;left:50%;top:10px;margin-left:calc(var(--cw)*-.5);transform-origin:50% 130%}
-.fan .c:nth-child(1){transform:rotate(-26deg)}.fan .c:nth-child(2){transform:rotate(-9deg)}.fan .c:nth-child(3){transform:rotate(9deg)}.fan .c:nth-child(4){transform:rotate(26deg)}
-.logo{font-size:36px;font-weight:900;direction:ltr;color:var(--gold);line-height:1}
-h1{margin:0;font-size:21px}
-p{margin:0;opacity:.8;line-height:1.8;font-size:14px}
-.joinrow{display:flex;gap:8px}.joinrow input{letter-spacing:6px;direction:ltr}
-.feat{display:flex;gap:6px;justify-content:center;flex-wrap:wrap}
-.pill{background:rgba(255,255,255,.08);padding:4px 10px;border-radius:99px;white-space:nowrap;font-size:12px}
-.code{font-size:46px;font-weight:900;letter-spacing:4px;color:var(--gold);direction:ltr}
-.seat{display:flex;align-items:center;gap:10px;background:rgba(255,255,255,.07);border-radius:12px;padding:10px 12px;text-align:start;margin-bottom:8px}
-.seat span{flex:1}.seat small{opacity:.7}
-.seat.empty{opacity:.55;border:1px dashed rgba(255,255,255,.3);background:none}
-.seat.me{box-shadow:0 0 0 2px var(--gold)}
-.seat b{background:var(--gold);color:#2a2008;border-radius:50%;width:26px;height:26px;display:grid;place-items:center}
-.note{font-size:12px}
-#toast{position:fixed;bottom:calc(20px + env(safe-area-inset-bottom,0px));left:50%;transform:translateX(-50%);background:rgba(0,0,0,.8);color:#fff;padding:10px 16px;border-radius:99px;font-size:14px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:9;max-width:90vw;text-align:center}
-#toast.on{opacity:1}
-header{display:flex;justify-content:space-between;align-items:center;padding:8px 12px;gap:6px;background:var(--felt2);flex-wrap:wrap}
-header b{font-size:16px;font-weight:900;direction:ltr}
-.x{background:none;border:0;color:var(--txt);font-size:18px;cursor:pointer}
-main{flex:1;position:relative;background:radial-gradient(ellipse at center,var(--felt),var(--felt2) 90%);min-height:0}
-.badge{position:absolute;text-align:center;font-size:13px;padding:6px 10px;border-radius:12px;background:rgba(0,0,0,.25);transition:box-shadow .2s;max-width:42vw}
-.badge.on{box-shadow:0 0 0 2px var(--gold)}.badge small{display:block;opacity:.7}
-.bt{top:10px;left:50%;transform:translateX(-50%)}.br{right:8px;top:50%;transform:translateY(-50%)}.bl{left:8px;top:50%;transform:translateY(-50%)}
-#zone{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:calc(var(--cw)*3.3);height:calc(var(--cw)*3.5)}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}}
+@keyframes pulse{50%{box-shadow:0 0 0 4px var(--brass),0 0 26px rgba(217,178,91,.8)}}
+@keyframes drop{from{opacity:0;transform:translate(var(--dx,0),var(--dy,0)) scale(.8)}}
+@keyframes float{50%{translate:0 -6px}}
+.btn{font-weight:800;font-size:15px;color:#2a2008;background:linear-gradient(180deg,var(--brass2),var(--brass));border:0;border-radius:14px;padding:12px 20px;cursor:pointer;box-shadow:0 6px 16px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.5);transition:transform .1s}
+.btn:active{transform:translateY(1px)}
+.btn:focus-visible,.lnk:focus-visible,.su:focus-visible{outline:3px solid var(--ivory);outline-offset:2px}
+.big{padding:15px;font-size:17px;width:100%}
+.ghost{background:transparent;color:var(--ivory);border:1px solid var(--line);box-shadow:none}
+.lnk{background:none;border:0;color:var(--brass2);font-size:14px;cursor:pointer;padding:6px}
+input{font-size:16px;background:rgba(0,0,0,.28);color:var(--ivory);border:1px solid var(--line);border-radius:14px;padding:13px;text-align:center;width:100%}
+input:focus-visible{outline:2px solid var(--brass)}
+label{font-size:12px;opacity:.7;display:block;text-align:start;margin-bottom:6px}
+.wrap{margin:auto;width:min(400px,100%);padding:22px 18px;display:flex;flex-direction:column;gap:14px;text-align:center}
+.panel{background:var(--glass);border:1px solid var(--line);border-radius:22px;padding:18px;display:flex;flex-direction:column;gap:12px;backdrop-filter:blur(10px)}
+.mark{display:flex;align-items:center;justify-content:center;gap:10px;direction:ltr}
+.mark i{width:46px;height:46px;border-radius:14px;display:grid;place-items:center;font-style:normal;font-size:28px;color:#2a2008;background:linear-gradient(145deg,var(--brass2),var(--brass));box-shadow:0 6px 18px rgba(217,178,91,.35)}
+.mark b{font-size:34px;font-weight:900;letter-spacing:-.5px;background:linear-gradient(180deg,#fff,var(--brass2));-webkit-background-clip:text;background-clip:text;color:transparent}
+h1{margin:0;font-size:20px;font-weight:800}
+.sub{margin:0;font-size:13px;line-height:1.9;opacity:.75}
+.fan{height:calc(var(--cw)*1.9);position:relative;direction:ltr;animation:float 5s ease-in-out infinite}
+.fan .c{position:absolute;left:50%;top:6px;margin-left:calc(var(--cw)*-.5);transform-origin:50% 140%;transform:rotate(var(--r))}
+.or{font-size:12px;opacity:.5;display:flex;align-items:center;gap:10px}.or:before,.or:after{content:"";flex:1;height:1px;background:var(--line)}
+.joinrow{display:flex;gap:8px}.joinrow input{letter-spacing:8px;direction:ltr;font-weight:700}
+.pills{display:flex;gap:6px;justify-content:center;flex-wrap:wrap}
+.pill{background:var(--glass);border:1px solid var(--line);padding:4px 11px;border-radius:99px;font-size:12px;opacity:.85}
+/* cards */
+.c{position:relative;width:var(--cw);height:calc(var(--cw)*1.46);background:linear-gradient(160deg,#fffdf6,#efe6cf);color:var(--ink);border:0;border-radius:calc(var(--cw)*.13);box-shadow:0 1px 0 #fff inset,0 3px 8px rgba(0,0,0,.4);font-family:Georgia,'Times New Roman',serif;direction:ltr;padding:0;flex:none}
+.c.red{color:var(--red)}
+.c .k{position:absolute;top:5%;left:9%;display:flex;flex-direction:column;align-items:center;line-height:1;font-size:calc(var(--cw)*.3)}
+.c .k b{font-weight:700}.c .k i{font-style:normal;font-size:.85em}
+.c .k2{top:auto;left:auto;bottom:5%;right:9%;transform:rotate(180deg)}
+.c .m{position:absolute;inset:0;display:grid;place-items:center;font-size:calc(var(--cw)*.78);opacity:.92}
+.cb{display:block;width:calc(var(--cw)*.4);height:calc(var(--cw)*.58);border-radius:4px;border:2px solid var(--ivory);background:repeating-linear-gradient(45deg,#7b1f2e 0 3px,#5d1421 3px 6px);box-shadow:0 2px 4px rgba(0,0,0,.4);margin-inline-start:calc(var(--cw)*-.26)}
+.cb:first-child{margin-inline-start:0}
+/* lobby */
+.code{display:flex;gap:6px;justify-content:center;direction:ltr}
+.code i{width:46px;height:58px;display:grid;place-items:center;font-style:normal;font-size:30px;font-weight:900;color:var(--brass2);background:rgba(0,0,0,.3);border:1px solid var(--brass);border-radius:12px}
+.mini{position:relative;height:270px;border-radius:50%/42%;background:radial-gradient(ellipse at center,var(--f1),var(--f2) 90%);border:7px solid #4a3220;box-shadow:inset 0 0 30px rgba(0,0,0,.5),0 8px 24px rgba(0,0,0,.4)}
+.ls{position:absolute;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:12px}
+.ls .nm{font-weight:700;max-width:90px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ls small{opacity:.7}
+.lt{top:6%;left:50%;transform:translateX(-50%)}.lb{bottom:6%;left:50%;transform:translateX(-50%)}
+.lr{right:5%;top:50%;transform:translateY(-50%)}.ll{left:5%;top:50%;transform:translateY(-50%)}
+.empty .av{background:transparent;border:2px dashed rgba(246,239,221,.45);box-shadow:none;color:rgba(246,239,221,.6)}
+.note{font-size:12px;opacity:.65;margin:0}
+/* avatars */
+.av{position:relative;width:46px;height:46px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:19px;color:#0b1f1b;background:linear-gradient(145deg,#8be8d0,var(--us));box-shadow:0 0 0 2px rgba(255,255,255,.25),0 4px 10px rgba(0,0,0,.4)}
+.av.them{background:linear-gradient(145deg,#ffb48f,var(--them))}
+.av em{position:absolute;bottom:-4px;right:-6px;font-style:normal;font-size:13px}
+.av u{position:absolute;top:-11px;left:50%;transform:translateX(-50%);text-decoration:none;color:var(--brass2);font-size:17px;filter:drop-shadow(0 1px 2px #000)}
+.av.sm{width:32px;height:32px;font-size:14px}
+/* game */
+header{display:flex;align-items:center;gap:8px;padding:8px 10px}
+.x{background:var(--glass);border:1px solid var(--line);color:var(--ivory);width:34px;height:34px;border-radius:50%;font-size:15px;cursor:pointer;flex:none}
+.sb{flex:1;display:flex;align-items:stretch;justify-content:center;gap:8px}
+.team{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;background:var(--glass);border:1px solid var(--line);border-radius:14px;padding:5px 6px}
+.team small{font-size:11px;opacity:.75}.team b{font-size:22px;line-height:1;font-weight:900}
+.team.us b{color:var(--us)}.team.them b{color:var(--them)}
+.pips{display:flex;gap:3px;direction:ltr}.pips i{width:8px;height:8px;border-radius:50%;background:rgba(255,255,255,.15)}
+.us .pips i.on{background:var(--us)}.them .pips i.on{background:var(--them)}
+.trump{display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:56px;border-radius:14px;border:1px solid var(--brass);background:rgba(0,0,0,.3)}
+.trump small{font-size:10px;opacity:.75}.trump span{font-size:30px;line-height:1;color:var(--ivory)}.trump.red span{color:#ff6b7d}
+main{flex:1;position:relative;min-height:0}
+.felt{position:absolute;inset:4px 6px;border-radius:46%/32%;background:radial-gradient(ellipse at 50% 45%,var(--f1),var(--f2) 85%);border:9px solid #4a3220;box-shadow:inset 0 0 40px rgba(0,0,0,.55),0 10px 30px rgba(0,0,0,.5),0 0 0 2px #2c1d11}
+.seat-p{position:absolute;display:flex;flex-direction:column;align-items:center;gap:3px;z-index:2}
+.seat-p .nm{font-size:12px;font-weight:700;max-width:84px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-shadow:0 1px 3px #000}
+.bk{display:flex;align-items:center;direction:ltr}.bk small{font-size:11px;margin-inline-start:6px;opacity:.85}
+.spr .cb:nth-child(n+3),.spl .cb:nth-child(n+3){display:none}
+.spt{top:3%;left:50%;transform:translateX(-50%)}.spr{right:10px;top:44%;transform:translateY(-50%)}.spl{left:10px;top:44%;transform:translateY(-50%)}
+.turn .av{animation:pulse 1.4s infinite;box-shadow:0 0 0 3px var(--brass),0 0 18px rgba(217,178,91,.7)}
+#zone{position:absolute;left:50%;top:47%;transform:translate(-50%,-50%);width:calc(var(--cw)*3.4);height:calc(var(--cw)*3.5)}
 .slot{position:absolute}
-.s-t{top:0;left:50%;transform:translateX(-50%)}.s-b{bottom:0;left:50%;transform:translateX(-50%)}.s-l{left:0;top:50%;transform:translateY(-50%)}.s-r{right:0;top:50%;transform:translateY(-50%)}
-.c{width:var(--cw);height:calc(var(--cw)*1.4);background:var(--card);color:var(--ink);border-radius:calc(var(--cw)*.12);font-family:Georgia,serif;font-weight:700;font-size:calc(var(--cw)*.36);display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:4px 0;border:0;box-shadow:0 2px 6px rgba(0,0,0,.35);direction:ltr;line-height:1}
-.c.red{color:var(--red)}.c i{font-style:normal;font-size:1.5em}
-#hand{display:flex;justify-content:center;direction:ltr;padding:14px 16px 12px;background:var(--felt2);min-height:calc(var(--cw)*1.4 + 40px)}
-#hand .c{margin-inline-start:calc(var(--cw)*-.5);cursor:pointer;transition:transform .15s}
+.s-t{top:0;left:50%;transform:translateX(-50%);--dy:-110px}.s-b{bottom:0;left:50%;transform:translateX(-50%);--dy:120px}
+.s-l{left:0;top:50%;transform:translateY(-50%);--dx:-120px}.s-r{right:0;top:50%;transform:translateY(-50%);--dx:120px}
+.c.new{animation:drop .35s cubic-bezier(.2,.8,.2,1)}
+.dock{padding:4px 10px 8px;display:flex;flex-direction:column;gap:6px}
+.me{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:13px;font-weight:700}
+.me>div{display:flex;align-items:center;gap:8px}
+.status{padding:6px 14px;border-radius:99px;background:rgba(0,0,0,.35);border:1px solid var(--line);font-size:13px;min-height:30px;text-align:center}
+.status.mt{background:linear-gradient(180deg,var(--brass2),var(--brass));color:#2a2008;font-weight:800;border-color:transparent;animation:pulse 1.4s infinite}
+#hand{display:flex;justify-content:center;direction:ltr;height:calc(var(--cw)*1.46 + 46px);align-items:flex-end;padding-bottom:20px}
+#hand .c{margin-inline-start:calc(var(--cw)*-.52);cursor:pointer;transform-origin:50% 130%;transform:translateY(var(--y)) rotate(var(--r));transition:transform .15s,filter .15s}
 #hand .c:first-child{margin-inline-start:0}
-#hand .c.ok{transform:translateY(-8px)}#hand .c.no{filter:brightness(.55);cursor:not-allowed}
-#hand .c:focus-visible{outline:3px solid var(--gold)}
-#msg{text-align:center;padding:6px;font-size:14px;background:var(--felt2);min-height:30px}
-#ov{position:absolute;inset:0;background:rgba(10,25,22,.85);display:none;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;padding:20px;z-index:5}
-#ov.show{display:flex}#ov h2{margin:0;font-size:21px}
-.row{display:flex;gap:8px;direction:ltr;justify-content:center}.row .c{margin:0}
-.suits{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
-.suits .btn{display:flex;flex-direction:column;align-items:center;font-size:13px}
-.suits .btn span{font-size:26px;line-height:1.1}.suits .r{color:var(--red)}
+#hand .c.ok{transform:translateY(calc(var(--y) - 16px)) rotate(var(--r));box-shadow:0 0 0 2px var(--brass),0 6px 14px rgba(0,0,0,.5)}
+#hand .c.no{filter:brightness(.5)}
+#hand .c:focus-visible{outline:3px solid var(--brass)}
+/* overlay */
+#ov{position:absolute;inset:0;background:rgba(5,16,13,.82);backdrop-filter:blur(6px);display:none;align-items:center;justify-content:center;padding:18px;z-index:6;text-align:center}
+#ov.show{display:flex}
+.sheet{width:min(360px,100%);background:linear-gradient(180deg,#14463d,#0c2c25);border:1px solid var(--brass);border-radius:22px;padding:20px 16px;display:flex;flex-direction:column;align-items:center;gap:12px;box-shadow:0 20px 50px rgba(0,0,0,.6);animation:fade .3s}
+.sheet h2{margin:0;font-size:20px}.sheet p{margin:0;font-size:13px;opacity:.75}
+.sheet .big{font-size:44px;line-height:1}
+.row{display:flex;direction:ltr;justify-content:center}.row .c{margin-inline-start:calc(var(--cw)*-.2)}.row .c:first-child{margin:0}
+.suits{display:grid;grid-template-columns:1fr 1fr;gap:8px;width:100%}
+.su{display:flex;flex-direction:column;align-items:center;gap:1px;background:rgba(0,0,0,.3);border:1px solid var(--line);border-radius:14px;padding:8px;color:var(--ivory);cursor:pointer}
+.su:active{border-color:var(--brass)}.su span{font-size:34px;line-height:1.1}.su.r span{color:#ff6b7d}.su b{font-size:13px}.su small{font-size:11px;opacity:.65}
+.sc{display:flex;gap:12px;align-items:baseline;font-size:34px;font-weight:900}.sc i{font-style:normal;opacity:.4}
+.sc .us{color:var(--us)}.sc .them{color:var(--them)}
+#toast{position:fixed;bottom:calc(20px + env(safe-area-inset-bottom,0px));left:50%;transform:translateX(-50%);background:rgba(0,0,0,.85);color:#fff;padding:10px 16px;border-radius:99px;font-size:14px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:9;max-width:90vw;text-align:center}
+#toast.on{opacity:1}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
 
 <section id="land" class="screen scroll on">
-  <div class="hero">
+  <div class="wrap">
     <div class="fan" id="fan" aria-hidden="true"></div>
-    <div class="logo">♠ RoboGame</div>
+    <div class="mark"><i>♠</i><b>RoboGame</b></div>
     <h1>حکم آنلاین با دوستانت</h1>
-    <p>اتاق بساز، کد ۵ رقمی را برای دوستانت بفرست و چهار نفره بازی کنید. هر جای خالی را ربات پر می‌کند.</p>
-    <input id="nm" maxlength="14" placeholder="اسمت" autocomplete="off">
-    <button class="btn big" onclick="create()">ساخت اتاق</button>
-    <div class="joinrow"><input id="jc" inputmode="numeric" maxlength="5" placeholder="کد ۵ رقمی"><button class="btn alt" onclick="join()">ورود</button></div>
-    <button class="lnk" onclick="quick()">بازی سریع با ربات‌ها</button>
-    <div class="feat"><span class="pill">۴ نفره</span><span class="pill">کد اتاق ۵ رقمی</span><span class="pill">ربات جایگزین</span></div>
-    <button class="lnk" onclick="$('srvp').hidden=!$('srvp').hidden">⚙️ آدرس سرور</button>
-    <div id="srvp" hidden><input id="srv" dir="ltr" placeholder="https://robogame.onrender.com"><button class="btn alt" style="margin-top:8px" onclick="saveSrv()">ذخیره</button></div>
+    <p class="sub">اتاق بساز، کد ۵ رقمی را بفرست و چهار نفره بازی کنید. جای خالی را ربات پر می‌کند.</p>
+    <div class="panel">
+      <div><label for="nm">اسم تو</label><input id="nm" maxlength="14" placeholder="مثلاً رامین" autocomplete="off"></div>
+      <button class="btn big" onclick="create()">ساخت اتاق جدید</button>
+      <div class="or">یا</div>
+      <div class="joinrow"><input id="jc" inputmode="numeric" maxlength="5" placeholder="کد اتاق" aria-label="کد اتاق"><button class="btn ghost" onclick="join()">ورود</button></div>
+    </div>
+    <button class="lnk" onclick="quick()">بازی سریع با ربات‌ها ›</button>
+    <div class="pills"><span class="pill">۴ نفره</span><span class="pill">کد اتاق ۵ رقمی</span><span class="pill">ربات جایگزین</span></div>
+    <button class="lnk" style="opacity:.6;font-size:12px" onclick="$('srvp').hidden=!$('srvp').hidden">⚙️ آدرس سرور</button>
+    <div id="srvp" hidden><input id="srv" dir="ltr" placeholder="https://game.example.com"><button class="btn ghost" style="margin-top:8px" onclick="saveSrv()">ذخیره</button></div>
   </div>
 </section>
 
 <section id="lobby" class="screen scroll">
-  <div class="pad">
-    <small>کد اتاق</small>
-    <div class="code" id="code"></div>
-    <button class="btn alt" onclick="share()">کپی و اشتراک کد</button>
-    <div id="seats"></div>
-    <p class="note">هم‌تیمی‌ها روبه‌روی هم می‌نشینند: ۱ و ۳ در برابر ۲ و ۴. صندلی خالی با ربات پر می‌شود.</p>
+  <div class="wrap">
+    <h1>اتاق بازی</h1>
+    <div class="panel">
+      <label style="text-align:center">کد اتاق را برای دوستانت بفرست</label>
+      <div class="code" id="code"></div>
+      <button class="btn ghost" onclick="share()">کپی و اشتراک کد</button>
+    </div>
+    <div class="mini" id="seats"></div>
+    <p class="note">هم‌تیمی تو روبه‌روی توست. صندلی خالی را ربات پر می‌کند.</p>
     <button id="startb" class="btn big" onclick="send({t:'start'})">شروع بازی</button>
-    <p id="wait">منتظر شروع بازی توسط میزبان…</p>
+    <p id="wait" class="sub">منتظر شروع بازی توسط میزبان…</p>
     <button class="lnk" onclick="leave()">خروج از اتاق</button>
   </div>
 </section>
 
 <section id="game" class="screen">
-  <header><b>RoboGame</b><span class="pill" id="sc"></span><span class="pill" id="tk"></span><span class="pill" id="trump"></span><button class="x" onclick="leave()" aria-label="خروج">✕</button></header>
+  <header>
+    <button class="x" onclick="leave()" aria-label="خروج">✕</button>
+    <div class="sb">
+      <div class="team us"><small>ما</small><b id="s0">۰</b><div class="pips" id="p0"></div></div>
+      <div class="trump" id="trump"></div>
+      <div class="team them"><small>حریف</small><b id="s1">۰</b><div class="pips" id="p1"></div></div>
+    </div>
+  </header>
   <main>
-    <div class="badge bt" id="b2"></div><div class="badge br" id="b1"></div><div class="badge bl" id="b3"></div>
+    <div class="felt"></div>
+    <div class="seat-p spt" id="b2"></div><div class="seat-p spr" id="b1"></div><div class="seat-p spl" id="b3"></div>
     <div id="zone"></div>
     <div id="ov"></div>
   </main>
-  <div id="msg"></div>
-  <div id="hand"></div>
+  <div class="dock">
+    <div class="me"><div id="mep"></div><div class="status" id="msg"></div></div>
+    <div id="hand"></div>
+  </div>
 </section>
 <div id="toast" role="status"></div>
 
@@ -117,8 +183,9 @@ const $=i=>document.getElementById(i),rl=v=>RK[v]||v,red=s=>s==1||s==2,fa=n=>Num
 const ls={g:k=>{try{return localStorage.getItem('rg_'+k)}catch(e){return null}},s:(k,v)=>{try{localStorage.setItem('rg_'+k,v)}catch(e){}}};
 const ss={g:k=>{try{return sessionStorage.getItem('rg_'+k)}catch(e){return null}},s:(k,v)=>{try{sessionStorage.setItem('rg_'+k,v)}catch(e){}}};
 let cid=ss.g('id');if(!cid){cid=Math.random().toString(36).slice(2)+Date.now().toString(36);ss.s('id',cid)}
-let ws,st=null,quickGo=false,tt;
-const card=(c,cls='',x='')=>`<button class="c ${red(c.s)?'red':''} ${cls}" ${x}><span>${rl(c.v)}</span><i>${S[c.s]}</i><span>${rl(c.v)}</span></button>`;
+let ws,st=null,quickGo=false,tt,prevN=0;
+const initial=n=>Array.from(n||'?')[0]||'?';
+const card=(c,cls='',x='')=>{const r=rl(c.v),k=`<b>${r}</b><i>${S[c.s]}</i>`;return `<button class="c ${red(c.s)?'red':''} ${cls}" ${x}><span class="k">${k}</span><span class="m">${S[c.s]}</span><span class="k k2">${k}</span></button>`};
 const show=id=>['land','lobby','game'].forEach(s=>$(s).classList.toggle('on',s==id));
 function toast(t){const e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>e.classList.remove('on'),3500)}
 const myName=()=>{const n=$('nm').value.trim().slice(0,14)||'بازیکن';ls.s('name',n);return n};
@@ -142,8 +209,8 @@ function connect(then){
 const send=o=>ws&&ws.readyState==1&&ws.send(JSON.stringify(o));
 const create=()=>connect(()=>send({t:'create',id:cid,name:myName()}));
 const quick=()=>{quickGo=true;create()};
-function join(){const c=$('jc').value.trim();if(!/^\d{5}$/.test(c))return toast('کد باید ۵ رقم باشد');connect(()=>send({t:'join',code:c,id:cid,name:myName()}))}
-function leave(){st=null;send({t:'leave'});if(ws)ws.close();ws=null;show('land')}
+function join(){const c=$('jc').value.trim().replace(/[۰-۹]/g,d=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(d));if(!/^\d{5}$/.test(c))return toast('کد باید ۵ رقم باشد');connect(()=>send({t:'join',code:c,id:cid,name:myName()}))}
+function leave(){st=null;prevN=0;send({t:'leave'});if(ws)ws.close();ws=null;show('land')}
 async function share(){
   const t='کد اتاق RoboGame: '+st.code;
   try{if(navigator.share)await navigator.share({text:t});else{await navigator.clipboard.writeText(t);toast('کد کپی شد')}}catch(e){toast(t)}
@@ -152,44 +219,56 @@ function onMsg(m){
   if(m.t=='err'){quickGo=false;return toast(m.m)}
   st=m;
   if(quickGo&&!m.started){quickGo=false;send({t:'start'})}
-  render();
-}
-function render(){
   if(!st.started){show('lobby');lobby()}else{show('game');table()}
 }
+const av=(n,team,bot,crown,cls='')=>`<div class="av ${team} ${cls}">${initial(n)}${bot?'<em>🤖</em>':''}${crown?'<u>♛</u>':''}</div>`;
 function lobby(){
-  $('code').textContent=st.code;
-  $('seats').innerHTML=st.seats.map((s,i)=>`<div class="seat ${s?'':'empty'} ${i==st.me?'me':''}"><b>${fa(i+1)}</b><span>${s&&s.name?s.name:'منتظر بازیکن…'}${i==st.host?' 👑':''}${i==st.me?' (تو)':''}${s&&s.bot?' (قطع شده)':''}</span><small>تیم ${fa(i%2+1)}</small></div>`).join('');
+  const me=st.me,t=me%2;
+  $('code').innerHTML=st.code.split('').map(d=>`<i>${d}</i>`).join('');
+  $('seats').innerHTML=[0,1,2,3].map(r=>{
+    const p=(me+r)%4,s=st.seats[p],team=p%2==t?'us':'them';
+    const role=!s?'ربات پر می‌کند':p==me?'تو':(p%2==t?'هم‌تیمی':'حریف')+(s.bot?' · قطع':'');
+    return `<div class="ls l${POS[r]=='t'?'t':POS[r]=='b'?'b':POS[r]=='r'?'r':'l'} ${s?'':'empty'}">${av(s?s.name:'?',team,false,p==st.host)}<div class="nm">${s?s.name:'خالی'}</div><small>${role}</small></div>`}).join('');
   const h=st.me==st.host;$('startb').hidden=!h;$('wait').hidden=h;
 }
+const pips=n=>Array.from({length:7},(_,i)=>`<i class="${i<n?'on':''}"></i>`).join('');
+const backs=n=>Array.from({length:Math.min(n,5)},()=>'<b class="cb"></b>').join('')+(n?`<small>${fa(n)}</small>`:'');
 function table(){
   const me=st.me,t=me%2,rel=p=>(p-me+4)%4;
-  $('sc').textContent=`امتیاز ${fa(st.score[t])}–${fa(st.score[1-t])}`;
-  $('tk').textContent=`دست ${fa(st.tricks[t])}–${fa(st.tricks[1-t])}`;
-  $('trump').textContent='حکم '+(st.trump==null?'—':S[st.trump]);
+  $('s0').textContent=fa(st.score[t]);$('s1').textContent=fa(st.score[1-t]);
+  $('p0').innerHTML=pips(st.tricks[t]);$('p1').innerHTML=pips(st.tricks[1-t]);
+  const tr=$('trump');tr.className='trump'+(st.trump!=null&&red(st.trump)?' red':'');
+  tr.innerHTML=`<small>حکم</small><span>${st.trump==null?'—':S[st.trump]}</span>`;
   [1,2,3].forEach(r=>{
     const p=(me+r)%4,s=st.seats[p],e=$('b'+r);
-    e.className='badge b'+POS[r]+(st.turn==p?' on':'');
-    e.innerHTML=`${s.name}${s.bot?' 🤖':''}${st.hakem==p?' ★':''}<small>${fa(s.n)} کارت${p%2==t?' · یار':''}</small>`;
+    e.className='seat-p sp'+POS[r]+(st.turn==p?' turn':'');
+    e.innerHTML=av(s.name,p%2==t?'us':'them',s.bot,st.hakem==p)+`<div class="nm">${s.name}</div><div class="bk">${backs(s.n)}</div>`;
   });
-  $('zone').innerHTML=st.trick.map(x=>`<div class="slot s-${POS[rel(x.p)]}">${card(x.c)}</div>`).join('');
-  $('hand').innerHTML=st.hand.map((c,i)=>card(c,st.legal[i]?'ok':(st.turn==me?'no':''))).join('');
+  $('mep').innerHTML=av(st.seats[me].name,'us',false,st.hakem==me,'sm')+`<span>${st.seats[me].name}</span>`;
+  const n=st.trick.length;
+  $('zone').innerHTML=st.trick.map((x,i)=>`<div class="slot s-${POS[rel(x.p)]}">${card(x.c,n>prevN&&i==n-1?'new':'')}</div>`).join('');
+  prevN=n;
+  const hn=st.hand.length,mid=(hn-1)/2,step=Math.min(3.4,40/Math.max(hn,1));
+  $('hand').innerHTML=st.hand.map((c,i)=>{const d=i-mid;return card(c,st.legal[i]?'ok':(st.turn==me?'no':''),`style="--r:${(d*step).toFixed(1)}deg;--y:${(d*d*.3).toFixed(1)}px"`)}).join('');
   [...$('hand').children].forEach((b,i)=>b.onclick=()=>{if(st.legal[i])send({t:'play',s:st.hand[i].s,v:st.hand[i].v})});
-  $('msg').textContent=st.phase=='play'&&st.turn==me?'نوبت توست':st.msg;
+  const mt=st.phase=='play'&&st.turn==me;
+  $('msg').className='status'+(mt?' mt':'');$('msg').textContent=mt?'نوبت توست':st.msg;
   overlay();
 }
 function overlay(){
   const t=st.me%2;let h='';
   if(st.phase=='choose'&&st.hakem==st.me){
-    h=`<h2>تو حاکمی؛ حکم را انتخاب کن</h2><div class="row">${st.hand.map(c=>card(c)).join('')}</div><div class="suits">${S.map((s,i)=>`<button class="btn" onclick="send({t:'trump',s:${i}})"><span class="${red(i)?'r':''}">${s}</span>${SN[i]}</button>`).join('')}</div>`;
+    const cnt=[0,0,0,0];st.hand.forEach(c=>cnt[c.s]++);
+    h=`<div class="sheet"><h2>تو حاکمی ♛</h2><p>پنج کارت اول را ببین و حکم را انتخاب کن</p><div class="row">${st.hand.map(c=>card(c)).join('')}</div><div class="suits">${S.map((s,i)=>`<button class="su ${red(i)?'r':''}" onclick="send({t:'trump',s:${i}})"><span>${s}</span><b>${SN[i]}</b><small>${fa(cnt[i])} کارت</small></button>`).join('')}</div></div>`;
   }else if(st.phase=='roundEnd'||st.phase=='over'){
     const w=st.last.team==t,over=st.phase=='over';
-    h=`<h2>${w?'تیم شما':'حریف'} دست را برد${st.last.pts==2?' (کوت!)':''}</h2><div>امتیاز: ما ${fa(st.score[t])} – حریف ${fa(st.score[1-t])}</div>`;
-    h+=over?`<h2>${w?'بازی را بردید 🎉':'حریف بازی را برد'}</h2>`+(st.me==st.host?`<button class="btn" onclick="send({t:'again'})">بازی جدید</button>`:'<div>منتظر میزبان برای بازی جدید…</div>')+`<button class="btn alt" onclick="leave()">خروج</button>`:'<div>دست بعدی چند ثانیه دیگر شروع می‌شود…</div>';
+    h=`<div class="sheet"><div class="big">${over?(w?'🏆':'🎯'):(w?'✨':'💪')}</div><h2>${w?'تیم شما':'حریف'} دست را برد${st.last.pts==2?' (کوت!)':''}</h2><div class="sc"><span class="us">${fa(st.score[t])}</span><i>–</i><span class="them">${fa(st.score[1-t])}</span></div>`;
+    h+=over?`<h2>${w?'بازی را بردید!':'حریف بازی را برد'}</h2>`+(st.me==st.host?`<button class="btn big" onclick="send({t:'again'})">بازی جدید</button>`:'<p>منتظر میزبان برای بازی جدید…</p>')+`<button class="btn ghost" onclick="leave()">خروج</button>`:'<p>دست بعدی چند ثانیه دیگر شروع می‌شود…</p>';
+    h+='</div>';
   }
   $('ov').innerHTML=h;$('ov').classList.toggle('show',!!h);
 }
-$('fan').innerHTML=[{s:0,v:14},{s:1,v:13},{s:2,v:12},{s:3,v:11}].map(c=>card(c)).join('');
+$('fan').innerHTML=[{s:0,v:14},{s:1,v:13},{s:2,v:12},{s:3,v:11},{s:1,v:10}].map((c,i)=>card(c,'',`style="--r:${(i-2)*13}deg"`)).join('');
 $('nm').value=ls.g('name')||'';$('srv').value=ls.g('srv')||'';
 </script>
 </body>
